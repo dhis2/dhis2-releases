@@ -100,7 +100,7 @@ function createSection(title, items, itemOpts) {
 
 function renderByObjective(data, container) {
     container.innerHTML = '';
-    if (!data.objectives || !data.objectives.length) {
+    if (!data.objectives?.length) {
         container.textContent = 'No items in this sprint.';
         return;
     }
@@ -164,4 +164,8 @@ async function initialize() {
     render('objective');
 }
 
-initialize();
+try {
+    await initialize();
+} catch (error) {
+    console.error('Failed to initialize climate plan:', error);
+}

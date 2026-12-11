@@ -63,16 +63,26 @@ def anchor(n):
 
 
 JIRA_HOST = urllib.parse.urlparse(JIRA).netloc
+ALLOWED_PATH_PREFIXES = (
+    "/rest/agile/1.0/board/",
+    "/rest/agile/1.0/sprint/",
+    "/rest/api/2/search/jql",
+    "/wiki/api/v2/pages/",
+)
 
 
 def get(path, **params):
-    url = JIRA + path + ("?" + urllib.parse.urlencode(params) if params else "")
-    parsed = urllib.parse.urlparse(url)
+    if not any(path.startswith(p) for p in ALLOWED_PATH_PREFIXES):
+        sys.exit(f"Refusing to call non-allowlisted path: {path}")
+    parsed = urllib.parse.urlparse(JIRA + path)
     if parsed.scheme != "https" or parsed.netloc != JIRA_HOST:
-        sys.exit(f"Refusing to call unexpected URL: {url}")
+        sys.exit(f"Refusing to call unexpected host: {parsed.netloc}")
+    url = urllib.parse.urlunparse(
+        (parsed.scheme, parsed.netloc, parsed.path, parsed.params, urllib.parse.urlencode(params), parsed.fragment)
+    )
     auth = base64.b64encode(f"{os.environ['JIRA_EMAIL']}:{os.environ['JIRA_API_TOKEN']}".encode()).decode()
     req = urllib.request.Request(url, headers={"Authorization": "Basic " + auth, "Accept": "application/json"})
-    with urllib.request.urlopen(req) as resp:  # noqa: S310  # url validated above
+    with urllib.request.urlopen(req) as resp:  # noqa: S310  # host + path allowlisted above
         return json.load(resp)
 
 
@@ -115,8 +125,15 @@ def page_objective_map(warnings):
 
 def group_of(issue):
     comps = {c["name"] for c in issue["fields"]["components"]}
-    chap, geo = bool(comps & CHAP_COMPONENTS), GEO_COMPONENT in comps
-    return "Chap + GeoService" if chap and geo else "Chap" if chap else "GeoService" if geo else None
+    chap = bool(comps & CHAP_COMPONENTS)
+    geo = GEO_COMPONENT in comps
+    if chap and geo:
+        return "Chap + GeoService"
+    if chap:
+        return "Chap"
+    if geo:
+        return "GeoService"
+    return None
 
 
 def primary_objective(issue, page_map):
@@ -164,13 +181,18 @@ def build(sprint, warnings):
             warnings.append(f"{key}: no Chap or Geo Service component, shown without a group")
         groups.setdefault(n, []).append(item)
 
+    def objective_block(n):
+        block = {"number": n, "name": OBJECTIVES[n][0]}
+        a = anchor(n)
+        if a:
+            block["anchor"] = a
+        block["items"] = groups[n]
+        return block
+
     return {
         "metadata": {"team": "Climate team", "updated": dt.date.today().isoformat()},
         "sprint": {"name": sprint["name"], "start": local_date(sprint["startDate"]), "end": local_date(sprint["endDate"])},
-        "objectives": [
-            {"number": n, "name": OBJECTIVES[n][0], **({"anchor": anchor(n)} if anchor(n) else {}), "items": groups[n]}
-            for n in sorted(groups)
-        ],
+        "objectives": [objective_block(n) for n in sorted(groups)],
     }
 
 
@@ -189,7 +211,7 @@ def preview_html(data_text):
         f"<title>DHIS2 Climate - Current Sprint (preview)</title><style>{css}</style></head><body>"
         '<div class="container"><h1>What the Climate team is working on</h1>'
         '<p id="sprintInfo" class="sprint-info"></p><div id="objectives" class="objectives"></div></div>'
-        f"<script>const DATA = {data_text};\n{js}</script></body></html>"
+        f"<script type=\"module\">const DATA = {data_text};\n{js}</script></body></html>"
     )
 
 
@@ -197,6 +219,38 @@ def sprint_id(value):
     if not value.isdigit():
         raise argparse.ArgumentTypeError("sprint id must be a positive integer")
     return value
+
+
+def resolve_sprint(sprint_arg):
+    if sprint_arg:
+        return get(f"/rest/agile/1.0/sprint/{sprint_arg}")
+    active = get(f"/rest/agile/1.0/board/{BOARD}/sprint", state="active")["values"]
+    if not active:
+        sys.exit(f"No active sprint on board {BOARD}; pass --sprint ID.")
+    return active[0]
+
+
+def write_preview(preview_arg, text):
+    cwd = Path.cwd().resolve()
+    preview = (cwd / preview_arg).resolve()
+    if preview.suffix != ".html" or not preview.is_relative_to(cwd):
+        sys.exit("--preview must be a .html path inside the current directory")
+    preview.write_text(preview_html(text), encoding="utf-8")
+
+
+def print_summary(data, warnings, preview_arg):
+    s = data["sprint"]
+    print(f"Sprint {s['name']} ({s['start']} – {s['end']}), label {LABEL}\n")
+    for o in data["objectives"]:
+        print(f"Objective {o['number']} · {o['name']}")
+        for i in o["items"]:
+            print(f"  {i['key']:<10} {i['title']}  [{i.get('group', '-')}]")
+    if not data["objectives"]:
+        print(f"No items labelled {LABEL} in this sprint.")
+    for w in warnings:
+        print("! " + w)
+    extra = f" and {preview_arg}" if preview_arg else ""
+    print(f"\nWrote {OUTPUT}{extra}")
 
 
 def main():
@@ -208,37 +262,15 @@ def main():
     if not (os.getenv("JIRA_EMAIL") and os.getenv("JIRA_API_TOKEN")):
         raise ValueError("Please set JIRA_EMAIL and JIRA_API_TOKEN environment variables")
 
-    if args.sprint:
-        sprint = get(f"/rest/agile/1.0/sprint/{args.sprint}")
-    else:
-        active = get(f"/rest/agile/1.0/board/{BOARD}/sprint", state="active")["values"]
-        if not active:
-            sys.exit(f"No active sprint on board {BOARD}; pass --sprint ID.")
-        sprint = active[0]
-
+    sprint = resolve_sprint(args.sprint)
     warnings = []
     data = build(sprint, warnings)
     text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(text, encoding="utf-8")
     if args.preview:
-        cwd = Path.cwd().resolve()
-        preview = (cwd / args.preview).resolve()
-        if preview.suffix != ".html" or not preview.is_relative_to(cwd):
-            sys.exit("--preview must be a .html path inside the current directory")
-        preview.write_text(preview_html(text), encoding="utf-8")
-
-    s = data["sprint"]
-    print(f"Sprint {s['name']} ({s['start']} – {s['end']}), label {LABEL}\n")
-    for o in data["objectives"]:
-        print(f"Objective {o['number']} · {o['name']}")
-        for i in o["items"]:
-            print(f"  {i['key']:<10} {i['title']}  [{i.get('group', '-')}]")
-    if not data["objectives"]:
-        print(f"No items labelled {LABEL} in this sprint.")
-    for w in warnings:
-        print("! " + w)
-    print(f"\nWrote {OUTPUT}" + (f" and {args.preview}" if args.preview else ""))
+        write_preview(args.preview, text)
+    print_summary(data, warnings, args.preview)
 
 
 if __name__ == "__main__":
