@@ -17,13 +17,19 @@
         {
           "key": "CLIM-1694",
           "title": "Chap frontend building blocks: one component library and reference apps",
-          "objectives": ["early-warning", "platform-maturity"],
+          "objectives": [
+            "early-warning",
+            "platform-maturity"
+          ],
           "group": "Chap"
         },
         {
           "key": "CLIM-1937",
           "title": "Make the Modeling App and chap-core text available in other languages besides English",
-          "objectives": ["early-warning", "platform-maturity"],
+          "objectives": [
+            "early-warning",
+            "platform-maturity"
+          ],
           "group": "Chap"
         }
       ]
@@ -34,21 +40,27 @@
       "anchor": "open-geo-service",
       "items": [
         {
-          "key": "CLIM-1940",
-          "title": "GeoService supports all datasets that are in Climate app, complete and reliable",
-          "objectives": ["open-geo-service"],
+          "key": "CLIM-1932",
+          "title": "Hosted GeoService instances with sign-in and shared storage",
+          "objectives": [
+            "open-geo-service"
+          ],
           "group": "GeoService"
         },
         {
           "key": "CLIM-1934",
           "title": "Aggregated climate values per org unit as table datasets, with push to DHIS2",
-          "objectives": ["open-geo-service"],
+          "objectives": [
+            "open-geo-service"
+          ],
           "group": "GeoService"
         },
         {
-          "key": "CLIM-1932",
-          "title": "Hosted GeoService instances with sign-in and shared storage",
-          "objectives": ["open-geo-service"],
+          "key": "CLIM-1940",
+          "title": "GeoService supports all datasets that are in Climate app, complete and reliable",
+          "objectives": [
+            "open-geo-service"
+          ],
           "group": "GeoService"
         }
       ]
@@ -61,13 +73,17 @@
         {
           "key": "CLIM-1298",
           "title": "Baseline models: develop a system for comparing metrics using baseline/comparison models",
-          "objectives": ["model-quality"],
+          "objectives": [
+            "model-quality"
+          ],
           "group": "Chap"
         },
         {
           "key": "CLIM-2049",
           "title": "Selection bias: show users how much too good the best model looks when several models are compared",
-          "objectives": ["model-quality"],
+          "objectives": [
+            "model-quality"
+          ],
           "group": "Chap"
         }
       ]
