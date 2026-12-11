@@ -191,7 +191,7 @@ def build(sprint, warnings):
 
     return {
         "metadata": {"team": "Climate team", "updated": dt.date.today().isoformat()},
-        "sprint": {"name": sprint["name"], "start": local_date(sprint["startDate"]), "end": local_date(sprint["endDate"])},
+        "sprint": {"start": local_date(sprint["startDate"]), "end": local_date(sprint["endDate"])},
         "objectives": [objective_block(n) for n in sorted(groups)],
     }
 
@@ -240,7 +240,7 @@ def write_preview(preview_arg, text):
 
 def print_summary(data, warnings, preview_arg):
     s = data["sprint"]
-    print(f"Sprint {s['name']} ({s['start']} – {s['end']}), label {LABEL}\n")
+    print(f"Sprint {s['start']} – {s['end']}, label {LABEL}\n")
     for o in data["objectives"]:
         print(f"Objective {o['number']} · {o['name']}")
         for i in o["items"]:
