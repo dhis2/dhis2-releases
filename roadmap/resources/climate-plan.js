@@ -13,7 +13,7 @@ function renderSprintInfo(data) {
         info.textContent = '';
         return;
     }
-    info.textContent = `${s.name} · ${s.start} – ${s.end}`;
+    info.textContent = `${s.start} – ${s.end}`;
 }
 
 function createTabs(onChange) {
