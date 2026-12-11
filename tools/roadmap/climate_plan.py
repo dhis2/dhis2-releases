@@ -62,11 +62,17 @@ def anchor(n):
     return OBJECTIVES[n][1].removeprefix("ch-obj-") if n in PUBLIC else None
 
 
+JIRA_HOST = urllib.parse.urlparse(JIRA).netloc
+
+
 def get(path, **params):
     url = JIRA + path + ("?" + urllib.parse.urlencode(params) if params else "")
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme != "https" or parsed.netloc != JIRA_HOST:
+        sys.exit(f"Refusing to call unexpected URL: {url}")
     auth = base64.b64encode(f"{os.environ['JIRA_EMAIL']}:{os.environ['JIRA_API_TOKEN']}".encode()).decode()
     req = urllib.request.Request(url, headers={"Authorization": "Basic " + auth, "Accept": "application/json"})
-    with urllib.request.urlopen(req) as resp:
+    with urllib.request.urlopen(req) as resp:  # noqa: S310  # url validated above
         return json.load(resp)
 
 
@@ -187,9 +193,15 @@ def preview_html(data_text):
     )
 
 
+def sprint_id(value):
+    if not value.isdigit():
+        raise argparse.ArgumentTypeError("sprint id must be a positive integer")
+    return value
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--sprint", help=f"sprint id (default: active sprint on board {BOARD})")
+    p.add_argument("--sprint", type=sprint_id, help=f"sprint id (default: active sprint on board {BOARD})")
     p.add_argument("--preview", metavar="FILE", help="also write a single-file HTML preview")
     args = p.parse_args()
 
@@ -210,7 +222,11 @@ def main():
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(text, encoding="utf-8")
     if args.preview:
-        Path(args.preview).write_text(preview_html(text), encoding="utf-8")
+        cwd = Path.cwd().resolve()
+        preview = (cwd / args.preview).resolve()
+        if preview.suffix != ".html" or not preview.is_relative_to(cwd):
+            sys.exit("--preview must be a .html path inside the current directory")
+        preview.write_text(preview_html(text), encoding="utf-8")
 
     s = data["sprint"]
     print(f"Sprint {s['name']} ({s['start']} – {s['end']}), label {LABEL}\n")
