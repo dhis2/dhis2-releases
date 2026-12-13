@@ -1,7 +1,7 @@
 {
   "metadata": {
     "team": "Climate team",
-    "updated": "2026-12-12"
+    "updated": "2026-12-13"
   },
   "sprint": {
     "start": "2026-12-01",
@@ -16,15 +16,6 @@
         {
           "key": "CLIM-1694",
           "title": "Chap frontend building blocks: one component library and reference apps",
-          "objectives": [
-            "early-warning",
-            "platform-maturity"
-          ],
-          "group": "Chap"
-        },
-        {
-          "key": "CLIM-1937",
-          "title": "Make the Modeling App and chap-core text available in other languages besides English",
           "objectives": [
             "early-warning",
             "platform-maturity"
