@@ -127,9 +127,25 @@
     },
     {
       "id": "",
+      "name": "Global Shell",
+    "functionalCategory": "Extend",
+      "core": "Yes",
+      "status": "",
+      "notes": ""
+    },
+    {
+      "id": "",
       "name": "Import/Export",
     "functionalCategory": "Collect, Configure, Extend",
     "core": "Yes"
+    },
+    {
+      "id": "",
+      "name": "Individual Data Visualizer",
+      "functionalCategory": "Analyze",
+      "core": "Yes",
+      "status": "",
+      "notes": ""
     },
     {
       "id": "",
@@ -161,14 +177,6 @@
       "functionalCategory": "Configure",
     "core": "Yes"
   },
-  {
-    "id": "",
-    "name": "Maintenance (Preview)",
-    "functionalCategory": "Configure",
-    "core": "No",
-    "Status": "",
-    "Notes": "New version of maintenance app"
-    },
     {
       "id": "",
       "name": "Maps",
@@ -192,6 +200,14 @@
       "core": "Yes",
     "Status": "",
     "Notes": "Not in app hub or documentation"
+  },
+    {
+      "id": "",
+      "name": "Metadata Management",
+      "functionalCategory": "Configure",
+      "core": "Yes",
+    "Status": "",
+    "Notes": ""
   },
   {
     "id": "",
