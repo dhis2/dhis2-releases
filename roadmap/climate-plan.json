@@ -1,11 +1,11 @@
 {
   "metadata": {
     "team": "Climate team",
-    "updated": "2026-12-14"
+    "updated": "2026-12-15"
   },
   "sprint": {
-    "start": "2026-12-01",
-    "end": "2026-12-11"
+    "start": "2026-12-14",
+    "end": "2027-01-04"
   },
   "objectives": [
     {
@@ -63,14 +63,6 @@
         {
           "key": "CLIM-1298",
           "title": "Baseline models: develop a system for comparing metrics using baseline/comparison models",
-          "objectives": [
-            "model-quality"
-          ],
-          "group": "Chap"
-        },
-        {
-          "key": "CLIM-2049",
-          "title": "Selection bias: show users how much too good the best model looks when several models are compared",
           "objectives": [
             "model-quality"
           ],
