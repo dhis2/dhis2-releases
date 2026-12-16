@@ -1,7 +1,7 @@
 {
   "metadata": {
     "team": "Climate team",
-    "updated": "2026-12-15"
+    "updated": "2026-12-16"
   },
   "sprint": {
     "start": "2026-12-14",
@@ -30,6 +30,14 @@
       "anchor": "open-geo-service",
       "items": [
         {
+          "key": "CLIM-1661",
+          "title": "Versioned alpha releases of GeoService that early adopters can pin and upgrade",
+          "objectives": [
+            "open-geo-service"
+          ],
+          "group": "GeoService"
+        },
+        {
           "key": "CLIM-1932",
           "title": "Hosted GeoService instances with sign-in and shared storage",
           "objectives": [
@@ -48,6 +56,14 @@
         {
           "key": "CLIM-1940",
           "title": "GeoService supports all datasets that are in Climate app, complete and reliable",
+          "objectives": [
+            "open-geo-service"
+          ],
+          "group": "GeoService"
+        },
+        {
+          "key": "CLIM-1338",
+          "title": "Aggregated data stored in GeoService should be accurate",
           "objectives": [
             "open-geo-service"
           ],
