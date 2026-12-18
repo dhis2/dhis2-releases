@@ -1,7 +1,7 @@
 {
   "metadata": {
     "team": "Climate team",
-    "updated": "2026-12-17"
+    "updated": "2026-12-18"
   },
   "sprint": {
     "start": "2026-12-14",
@@ -68,21 +68,6 @@
             "open-geo-service"
           ],
           "group": "GeoService"
-        }
-      ]
-    },
-    {
-      "number": 4,
-      "name": "Knowing when a model is good enough",
-      "anchor": "model-quality",
-      "items": [
-        {
-          "key": "CLIM-1298",
-          "title": "Baseline models: develop a system for comparing metrics using baseline/comparison models",
-          "objectives": [
-            "model-quality"
-          ],
-          "group": "Chap"
         }
       ]
     }
